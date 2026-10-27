@@ -12,6 +12,9 @@ write-combining, DPDK 26.07, one lcore per side, 10 s runs (netbench `results/20
 | 1 | 832k | 1009 us | one packet | 161 us |
 | 32 | 8.87M | 1069 us | exactly 32 packets at 750 to 1069 us | 338 us |
 
+- Confirmation: after adding a warm-up burst that is sent and drained before the timed loop, the
+  same setup (kernel 6.18 AMI, burst 1, 828k replies) shows max 36.9 us at reply #573713 and no
+  sample above 37 us; p50/p99/p99.9/p99.99 unchanged at 12.0/13.6/15.3/16.0 us.
 - With burst 32, all 32 packets of the first burst are delayed and spread over ~300 us, i.e. after
   the initial lookup the remaining packets of the still-uncached flow drain at ~10 us each.
 - The pong side's per-burst receive overhead histogram shows no matching 1 ms stall, so the delay
