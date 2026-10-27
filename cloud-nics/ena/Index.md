@@ -10,3 +10,4 @@ Research insights from performance engineering of the AWS ENA network path.
 | DPDK flow placement | [ena_rss_steer.py](ena_rss_steer.py) | Source-port selection for keeping ingress and egress on the same queue/core in DPDK. |
 | Linux TCP flow placement | [ena_steering.md](ena_steering.md) | Deterministic mapping of flows to queues and CPU threads with Linux ENA, including configuration and verification guidance. |
 | io_uring TCP at line rate | [uring_tcp_line_rate.md](uring_tcp_line_rate.md) | CPU costs and tuning tradeoffs for kernel TCP over io_uring on AWS ENA, one-way (1 send + 2.2 receive cores per 100 Gbit/s) and full duplex (3.0 to 3.3 cores per node, ACK steering to the sender's queue), with measured bottlenecks and reproduction guidance. |
+| Nitro card sharing | [nitro_card_sharing.md](nitro_card_sharing.md) | Which c7gn/c8gn sizes have sustained vs burst bandwidth, which share the host card, and how to tell allowance shaping from neighbour noise. |
