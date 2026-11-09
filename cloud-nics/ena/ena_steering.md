@@ -18,6 +18,8 @@ Implemented in `deploy/tune.sh` (host side), `deploy/rssports.py` (port picking)
   to disable, but check it.
 
 We use only the hardware layer and make each of its steps deterministic.
+Which of the steps below the io_uring line-rate results need, and which are conventions they do
+not need: [uring_tcp_line_rate.md](uring_tcp_line_rate.md).
 
 ## Steps
 
@@ -76,7 +78,8 @@ listeners outside a reuseport group.)
 ### 6. Flow -> queue, chosen by the sender
 With key, table layout and 4-tuple known, the client computes the hash itself and binds each flow to a
 source port that lands on the intended queue before connecting (`rssports.py`, `--src-ports`).
-Linux ENA specifics, taken from `ena_toeplitz.py` and verified with per-queue counters (16/16 probes):
+Linux ENA specifics, taken from [ena_toeplitz.py](ena_toeplitz.py) and verified with per-queue counters
+(16/16 probes):
 
 - hash input order: src ip, dst ip, src port, dst port (big endian)
 - the hardware uses the key **byte-reversed** relative to what `ethtool -X hkey` is given
@@ -85,6 +88,9 @@ Linux ENA specifics, taken from `ena_toeplitz.py` and verified with per-queue co
 
 Verification probe: run one flow from a known port for a second and look at which `queue_N_rx_cnt` in
 `ethtool -S ens5` moved. Do this once per new instance type / driver.
+
+Each chosen source port is a new 5-tuple, which Nitro evaluates on its first packet
+([first_packet_latency.md](first_packet_latency.md), ~1 ms measured with DPDK UDP).
 
 ### 7. Client side
 Pin the sender thread to one core and give that node's RSS table only that core's queue (step 3 with one
@@ -105,3 +111,11 @@ byte than co-locating IRQ and thread on one core (33 -> 45 Gbit/s per receive co
     cat /sys/class/net/ens5/queues/rx-*/rps_cpus          # must be 0
     sysctl net.core.rps_sock_flow_entries                  # must be 0
     ethtool -S ens5 | grep -E 'queue_[0-9]+_rx_cnt'        # who received what
+
+## Tension
+
+- **Size of the gain from RX IRQs on other cores than the receive threads.**
+  - This note (verified 2026-10-23): 37-40 % cheaper per byte than co-locating IRQ and thread,
+    33 -> 45 Gbit/s per receive core.
+  - [uring_tcp_line_rate.md](uring_tcp_line_rate.md) (2026-10-23/24): +40 % receive efficiency
+    one-way (guideline 2).

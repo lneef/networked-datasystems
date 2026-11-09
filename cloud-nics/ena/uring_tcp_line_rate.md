@@ -112,6 +112,18 @@ MSG_WAITALL off.
 ## Limits
 
 - Pacing slightly below the cap is the safer target for latency-sensitive systems (loss at the cap).
+  What the allowance does at the cap (token bucket, then a ~11 MB queue that drops when full;
+  measured on c8gn with DPDK UDP) is in [allowance_shaper.md](allowance_shaper.md).
 - Not measured: many-to-many fan-in (hypothesis: per-flow pacing to the receiver's share with `fq`, no BBR),
   `hardened_usercopy=off` (~3 % on the receiver), duplex without the forward balancing constraint.
 - Results hold for this instance type, kernel and driver; re-verify queue placement on any other type.
+
+## Tension
+
+- **Per-flow limit: ~9.5 or 10 Gbit/s?**
+  - This note (2026-10-23/24): ENA caps a flow at ~9.5 Gbit/s, cited to [ENA.md](ENA.md).
+  - [ENA.md](ENA.md) (2026-10-24, no source given): up to 10 Gbps per flow.
+- **Size of the gain from RX IRQs on other cores than the receive threads.**
+  - This note (2026-10-23/24): +40 % receive efficiency one-way (guideline 2).
+  - [ena_steering.md](ena_steering.md) (verified 2026-10-23): 37-40 % cheaper per byte than
+    co-locating IRQ and thread, 33 -> 45 Gbit/s per receive core.

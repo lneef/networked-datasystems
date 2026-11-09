@@ -6,6 +6,7 @@ Research insights from performance engineering of the AWS ENA network path.
 
 | Topic | Path | Insights |
 | --- | --- | --- |
+| General facts | [ENA.md](ENA.md) | Short, unsourced ENA facts (per-flow limit, jumbo MTU, allowance counters), linked to the notes that measure them; see its Tension section. |
 | RSS simulation | [ena_toeplitz.py](ena_toeplitz.py) | AWS-provided RSS simulator for reasoning about flow steering across platforms. |
 | DPDK flow placement | [ena_rss_steer.py](ena_rss_steer.py) | Source-port selection for keeping ingress and egress on the same queue/core in DPDK. |
 | Linux TCP flow placement | [ena_steering.md](ena_steering.md) | Deterministic mapping of flows to queues and CPU threads with Linux ENA, including configuration and verification guidance. |

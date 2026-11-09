@@ -47,10 +47,13 @@ c7gn and c8gn are identical up to 16xlarge; c8gn adds 24xlarge and 48xlarge.
   `pps_allowance_exceeded`, `conntrack_allowance_exceeded`, `linklocal_allowance_exceeded`) via
   `ethtool -S` and DPDK xstats. Non-zero values mean the VM hit its own allocation, which separates
   self-inflicted shaping from neighbour effects when a latency result looks noisy.
+  How the allowance treats traffic once exceeded: [allowance_shaper.md](allowance_shaper.md).
 
 ## Implications
 
 - For a per-packet latency benchmark, 4xlarge is the cheapest size whose numbers are not
-  credit-dependent; smaller sizes are only valid for short bursts.
+  credit-dependent; smaller sizes are only valid for short bursts. In c8gn.4xlarge ping-pong runs
+  the largest outlier (~1 ms against a 16 us p99.99) was a flow's first packet, which a warm-up
+  burst removes ([first_packet_latency.md](first_packet_latency.md)).
 - Comparing c7gn and c8gn at the same size changes the Nitro card generation and CPU, not the
   allocation shape; see [uring_tcp_line_rate.md](uring_tcp_line_rate.md) for c7gn.8xlarge baselines.

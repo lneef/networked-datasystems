@@ -36,6 +36,7 @@ the per-packet spread of the first burst fits serial exception-path processing a
 - Send a warm-up burst on the same 5-tuple immediately before the measurement window, inside the
   same process; a pause between warm-up and run risks the idle de-prioritisation exception.
 - Each distinct source port is its own flow and pays the cost once; RSS steering by source port
-  (see [ena_rss_steer.py](ena_rss_steer.py)) multiplies the number of first packets.
+  (see [ena_rss_steer.py](ena_rss_steer.py); for Linux TCP, step 6 of [ena_steering.md](ena_steering.md))
+  multiplies the number of first packets.
 - CPU isolation (isolcpus/nohz_full/rcu_nocbs on the DPDK cores) did not change p99.9 or p99.99
   at burst 1 (15.3 vs 15.5 us, 15.9 vs 16.4 us); the tail above p99.99 is this one packet.

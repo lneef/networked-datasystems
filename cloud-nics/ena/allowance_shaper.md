@@ -48,3 +48,13 @@ each on a different instance pair.
 - RTT does not show where the queue sits.
 - Related: [nitro_card_sharing.md](nitro_card_sharing.md); sending-side ENI sharing in
   `multi_eni.md` (branch `ena-multi-eni`).
+- Bears on the late-RTT-signal implication: kernel TCP at the 100 Gbit/s cap of a c7gn.8xlarge
+  retransmits 0.05-0.1 % in duplex with cubic, while BBR stays at 85 Gbit/s with near-zero loss
+  and the lowest RTT ([uring_tcp_line_rate.md](uring_tcp_line_rate.md)).
+
+## Tension
+
+- **Pacing or a token bucket?**
+  - [ENA.md](ENA.md) (2026-10-24, no source given): ENA paces incoming and outgoing traffic.
+  - This note (measured 2026-11-02): a token bucket that forwards a ~1 ms burst at the offered
+    rate, explicitly not timestamp pacing.

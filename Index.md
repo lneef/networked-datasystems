@@ -9,13 +9,13 @@ coverage is partial, and some tasks may have no relevant section yet.
 ## Insights
 
 Add topic entries with relative links and a one-sentence description as
-evidence-backed notes are added.Cloud specific stuff will mainly refer to AWS, the primary evaluation platform.
+evidence-backed notes are added. Cloud specific stuff will mainly refer to AWS, the primary evaluation platform.
 
 ## Structure
 
 | Topic | Path | Insights |
 | --- | --- | --- |
-| Cloud-NICs | `cloud-nics` | Insights on offload features and performance insights for NICs in the Public Cloud |
+| Cloud-NICs | [cloud-nics](cloud-nics/Index.md) | Insights on offload features and performance insights for NICs in the Public Cloud |
 | OS boot | [os-boot](os-boot/Index.md) | Boot and handover mechanisms for kernels and unikernels, e.g. what state kexec leaves for a non-Linux successor on arm64 |
 
 ## Repository map
@@ -25,6 +25,7 @@ evidence-backed notes are added.Cloud specific stuff will mainly refer to AWS, t
   for applying research insights to implementation, discussion, and analysis.
 - [Skill installation](skills/README.md): install the shared skill for Codex and
   Claude Code on another machine.
+- [Dreams](dreams/2026-11-07.md): latest reflective pass: cross-note connections, open questions, weakly sourced claims.
 - As content grows: `<topic>/` holds focused notes and related code;
   `<topic>/shared/` holds resources reused within that topic; root `shared/`
   holds resources reused across topics. These directories are created as needed.
