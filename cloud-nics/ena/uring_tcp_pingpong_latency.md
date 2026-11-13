@@ -17,8 +17,11 @@ recipe of [uring_tcp_line_rate.md](uring_tcp_line_rate.md) is the starting point
 - **The throughput recipe unchanged gives 24.7 us median.** Three changes account for the gap, in
   this order of size: where the receive interrupt runs, NAPI busy polling, copy instead of
   zero-copy send.
-- **Placement inverts relative to bulk transfer.** For throughput the RX interrupt belongs on a
-  different core than the receiving thread; for latency it belongs on the same core.
+- **Placement inverts relative to bulk transfer, but only at low load.** With one to four
+  messages in flight the RX interrupt belongs on the thread's core; once the thread saturates, a
+  separate IRQ core wins again because it adds capacity.
+- **One thread saturates at 430 to 444k small round trips per second** (NAPI busy poll, 64 B).
+  Up to 4 flows the 18.3 us median is unchanged; beyond saturation latency is queueing.
 - **io_uring NAPI busy polling is the step that gets below 18 us.** It beats an interrupt-driven
   blocking wait by 2.3 us and a user-space spin on the completion queue by 1 us.
 - **Zero-copy send does not pay for small messages** and couples the receive path to TX
@@ -96,6 +99,34 @@ configuration above; the tail is not where the configurations differ.
   16 B is 0.7 us faster than 32 B and 64 B, which are equal. A 16 B message makes an 82 B frame, under the 96 B that ENA sends inline in the LLQ
   descriptor; 32 B makes 98 B. That this threshold is the cause is a deduction, not tested.
 
+## Under load: 1 to 64 flows on one thread per node
+
+Same setup, one message in flight per flow, all flows on one thread and one queue per node, 10 s
+runs on a further (on-demand) pair. Cells: thousand round trips/s, median / p99 RTT in us.
+
+| configuration (64 B) | 1 flow | 4 flows | 16 flows | 64 flows |
+| --- | --- | --- | --- | --- |
+| NAPI busy poll, copy send | 54, 18.3 / 20.4 | 218, 18.3 / 20.9 | 405, 40.2 / 51.5 | 430 to 444, 144 to 149 / 151 to 155 |
+| NAPI busy poll, `send_zc` | 53, 18.6 / 20.6 | 213, 18.6 / 21.1 | 375, 42.8 / 56.6 | 398, 161 / 167 |
+| completion-queue spin, copy | 52, 19.1 / 21.1 | 198, 19.8 / 24.2 | 355, 44.3 / 67.1 | 372, 179 / 247 |
+| interrupt-driven, IRQ on thread core, copy | 49, 20.1 / 22.1 | 172, 23.2 / 28.0 | 341, 45.3 / 72.2 | 362 to 364, 185 / 243 to 245 |
+| interrupt-driven, IRQ on another core, copy | 41, 24.2 / 26.8 | 161, 24.4 / 30.6 | 398, 39.7 / 58.1 | 518 to 521, 146 to 149 / 169 to 171 |
+| interrupt-driven, adaptive RX moderation | 49, 20.4 / 22.4 | 58, 69.1 / 71.2 | 211, 69.1 / 138 | 293, 208 / 358 |
+
+The 64-flow cells with a range are two runs; all others are single runs, so read differences
+under about 3 % as noise (the spread of the repeated NAPI cell).
+
+- **NAPI busy poll keeps its lead on one core at every load**: +10, +27, +19 and +18 to 22 %
+  round trips/s over the interrupt-driven wait on the same core, and a tighter distribution at
+  saturation (p99/p50 1.04 vs 1.3). Its lead over the spin grows from 4 to 16-19 %.
+- **Copy keeps its lead over `send_zc` and the gap grows**: +2, +2, +8, +8 to 12 % with NAPI.
+- **Placement flips at saturation.** A separate IRQ core loses at 1 and 4 flows and wins at 16
+  and 64, but it spends 1.9 busy cores for 520k round trips/s (about 275k per core) against one
+  core for 430 to 444k with NAPI.
+- **Adaptive RX moderation loses at every load above one flow**, by 3x at 4 flows (stuck at the
+  69 us level, reproduced on a second pair) and by 20 to 38 % at 16 and 64.
+- 1 KiB messages cost 13 to 16 % of the 64-flow NAPI rate.
+
 ## Adaptive RX moderation
 
 With the driver default (adaptive RX on), 3 of 15 runs ran at a median of 69.1 or 130.6 us for
@@ -116,8 +147,9 @@ DEFER_TASKRUN off was 0.2 to 0.3 us slower in two single runs.
 
 - Fix RX moderation (`adaptive-rx off rx-usecs 0`) before measuring any request/response latency
   on ENA, and record the moderation state with every result.
-- Put the flow's RX queue interrupt on the thread's core; do not carry over the bulk-transfer
-  placement.
+- Put the flow's RX queue interrupt on the thread's core while the thread has headroom. When one
+  thread is saturated, add a second polling thread and queue before moving the interrupt away:
+  per core, busy polling carries about 1.6x what the split layout does.
 - Use a copying send for messages up to at least 1 KiB.
 - If a core per endpoint may be burned, register NAPI busy polling on the ring and keep the wait
   blocking; add interrupt deferral only to save the interrupts, not for latency.
@@ -126,6 +158,7 @@ DEFER_TASKRUN off was 0.2 to 0.3 us slower in two single runs.
 
 ## Limits
 
-One flow and one message in flight only; no concurrent load on the cores or the NIC; one kernel
-and driver version; two instance pairs; 2xlarge only. Multishot recv, provided buffers and
+Closed loop only (one message in flight per flow), so there is no result for open-loop arrival
+rates or for latency below saturation at a fixed rate; one thread and one queue per node; no
+other load on the cores or the NIC; one kernel and driver version; 2xlarge only. Multishot recv, provided buffers and
 `SO_BUSY_POLL` were not tried.
