@@ -149,7 +149,8 @@ DEFER_TASKRUN off was 0.2 to 0.3 us slower in two single runs.
   on ENA, and record the moderation state with every result.
 - Put the flow's RX queue interrupt on the thread's core while the thread has headroom. When one
   thread is saturated, add a second polling thread and queue before moving the interrupt away:
-  per core, busy polling carries about 1.6x what the split layout does.
+  per core, busy polling carries about 1.6x what the split layout does. Two polling threads were
+  not run, so this is a deduction from the per-core rates.
 - Use a copying send for messages up to at least 1 KiB.
 - If a core per endpoint may be burned, register NAPI busy polling on the ring and keep the wait
   blocking; add interrupt deferral only to save the interrupts, not for latency.
