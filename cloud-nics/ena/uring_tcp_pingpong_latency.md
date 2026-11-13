@@ -7,10 +7,13 @@ recipe of [uring_tcp_line_rate.md](uring_tcp_line_rate.md) is the starting point
 ## Core findings
 
 - **17.8 us median, 16.4 us minimum round trip for a 64 B message** (17.0 / 15.7 us at 16 B,
-  18.3 / 16.7 us at 1 KiB), one flow, one message in flight, one busy core per node. A DPDK UDP
-  ping-pong on the same instance family measures 12 us ([burst-1 baseline in
-  first_packet_latency.md](first_packet_latency.md)), so the kernel TCP path on both nodes costs
-  about 6 us per round trip in total.
+  18.3 / 16.7 us at 1 KiB), one flow, one message in flight, one busy core per node.
+- **Distance to DPDK is not measured.** The only DPDK reference is a 64 B UDP ping-pong at 12.0 us
+  median on c8gn.4xlarge in other regions ([first_packet_latency.md](first_packet_latency.md)),
+  which would put kernel TCP about 6 us above. That compares different instance sizes, regions
+  and instance pairs, and the path floor alone differs by about 1 us between good pairs and by
+  13 us between path levels ([placement_rtt_floor.md](placement_rtt_floor.md)). Run DPDK on the
+  same pair before quoting a gap.
 - **The throughput recipe unchanged gives 24.7 us median.** Three changes account for the gap, in
   this order of size: where the receive interrupt runs, NAPI busy polling, copy instead of
   zero-copy send.
