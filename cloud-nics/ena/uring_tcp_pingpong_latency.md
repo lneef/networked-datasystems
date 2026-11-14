@@ -143,7 +143,7 @@ DEFER_TASKRUN off was 0.2 to 0.3 us slower in two single runs.
 
 ## Limits
 
-Closed loop only (one message in flight per flow), so there is no result for open-loop arrival
-rates or for latency below saturation at a fixed rate; no other load on the cores or the NIC; one
+Closed loop only (one message in flight per flow); open-loop arrival rates are in
+[uring_open_loop_tcp_udp.md](uring_open_loop_tcp_udp.md). No other load on the cores or the NIC; one
 kernel and driver version; 2xlarge (8 queues) only. Multishot recv, provided buffers and
 `SO_BUSY_POLL` were not tried.
