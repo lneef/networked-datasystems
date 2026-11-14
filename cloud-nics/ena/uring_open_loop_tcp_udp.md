@@ -100,6 +100,9 @@ Measured, not assumed:
   30.8 vs 41.2 us). At 100k requests/s the gap is 2 us. The load generator itself used 15 to
   20 % of that core, so the one-thread rows are client-limited.
 
+A layer-by-layer attribution on 8 threads is in
+[uring_tcp_vs_udp_cpu_breakdown.md](uring_tcp_vs_udp_cpu_breakdown.md).
+
 ## Hazards found on the way
 
 - **tcp_autocorking** (default on) holds a small send while an earlier packet of the socket
