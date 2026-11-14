@@ -63,8 +63,10 @@ Closed-loop results are in [uring_tcp_pingpong_latency.md](uring_tcp_pingpong_la
   at 300k): messages of different flows share neither a segment nor an op. UDP does not care.
 - A separate IRQ core is the fastest 16-flow TCP layout from 300k requests/s (35.6 / 56.6 us at
   300k, 98.8 / 134 us at 1.2M) at 1.5 to 1.8 cores per node.
-- Issuing one TCP send op per message without serialisation is equal at low load, worse from
-  300k requests/s, and delivered the stream out of order from 1.2M requests/s on one flow.
+- io_uring does not order several outstanding sends on one stream socket: a send that cannot
+  complete inline is retried after sends issued behind it. A control variant that issued one
+  send op per message anyway was equal at low load, worse from 300k requests/s, and delivered
+  the stream out of order from 1.2M requests/s on one flow, as expected.
 - UDP software GSO (ENA has no UDP segmentation offload) alone changes nothing. GSO plus UDP
   GRO on both nodes, interrupt-driven, is within 2 us of plain datagrams below saturation and
   carries more above it (one flow: 600k at 62 / 121 us, 949k of 1.2M offered; 8 threads: 4M at
@@ -128,5 +130,6 @@ Measured, not assumed:
 
 One instance pair and kernel, 256 B only, 10 s runs. The profile is one window per protocol
 with the profiler adding load. UDP losses are excluded from the latency distribution. The
-out-of-order failure of unserialised TCP sends was observed, its cause was not traced. No DPDK
-comparison on the same pair.
+multishot-receive TCP server of the receive-mechanism comparison issued one send per received
+chunk without waiting for completions; it kept the stream in order in every run but depends on
+sends completing inline and is not a valid design. No DPDK comparison on the same pair.
