@@ -7,7 +7,7 @@ and which part can be removed. Follows [uring_open_loop_tcp_udp.md](uring_open_l
 ## Core findings
 
 - **TCP costs about 10 % more CPU per request than UDP** (3.63 vs 3.29 us on the client, 2.93
-  vs 2.68 us on the server; +12 % instructions, +6 % cycles, +40 to 85 % cache misses).
+  vs 2.68 us on the server; +7 to 12 % instructions, +6 to 7 % cycles, +40 to 85 % cache misses).
 - **TCP's own code is 23 % of the per-request CPU** (0.83 us) against 7 % (0.25 us) for UDP.
   The other three quarters are common: driver and IP 0.9 to 1.0 us, io_uring plus syscall and
   interrupt entry 1.1 us, the application 0.5 to 0.6 us.
@@ -32,8 +32,8 @@ and which part can be removed. Follows [uring_open_loop_tcp_udp.md](uring_open_l
   Each sample is assigned to the first network layer found walking its call chain from the
   leaf, so allocation, copy and lock time counts for the layer that called it; ACK-only
   transmissions are counted as one item over their whole path. Share of samples x 8 CPUs /
-  rate = us of CPU per request. One profile per configuration; categories of the two TCP
-  profiles taken (default and root cgroup) agreed within 0.01 us except the accounting item.
+  rate = us of CPU per request. One profile per configuration; two independent TCP profiles (default
+  and root cgroup) agreed within 0.025 us in every layer except the accounting item.
 - Latency rows are separate runs with NAPI busy polling and no profiler.
 
 ## CPU per request by layer (2M requests/s, us)
@@ -88,7 +88,8 @@ knob for it was found.
 | UDP, 1 flow per thread | 26.0 / 47.4 | |
 
 - Root cgroup: the accounting item fell from 0.10 / 0.12 to 0.02 us per request (client /
-  server); cycles per request fell 0.5 % / 1.7 %. UDP in the root cgroup: unchanged (25.5).
+  server); cycles per request fell 0.5 % / 1.7 %, and the client's total stayed at 3.63 us
+  within the per-layer noise. UDP in the root cgroup: unchanged (25.5).
 - Timestamps and loss probes alone are within run-to-run noise (about 0.5 us).
 - Fewer flows per thread raise coalescing (1.06 -> 1.32 messages per send, 1.11 -> 1.66 per
   receive from 16 to 1 flows per thread) and cut segments per request from 1.11 to 0.91 out
