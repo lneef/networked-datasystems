@@ -77,7 +77,8 @@ Closed-loop results are in [uring_tcp_pingpong_latency.md](uring_tcp_pingpong_la
 Measured, not assumed:
 
 - Receive mechanism (incremental): giving TCP the same multishot receive into provided buffers
-  on both nodes moved the median from 41.2 to 37.1 us; UDP 26.8. No change at 100k or 600k.
+  on both nodes (the server still with one send outstanding per flow) moved the median from
+  40.7 to 36.6 us; UDP 26.2. No change at 100k; 2 us at 600k and on 8 threads.
 - Slow start: every flow sat at cwnd 20, application-limited, with 1 to 2 packets unacked;
   congestion-control code was 0.06 % of the client core.
 - GSO: messages are below the MSS, ENA has no TSO, and GSO off left the median unchanged.
@@ -85,14 +86,15 @@ Measured, not assumed:
 
   | share of the client core | TCP | UDP |
   | --- | --- | --- |
-  | send op down to the driver | 38.1 % (1.27 us per request) | 25.3 % (0.84 us) |
-  | receive softirq | 29.0 % | 24.9 % |
-  | receive op | 17.0 % | 17.9 % |
-  | idle | about 6 % | about 12 % |
+  | send op down to the driver | 36.1 % (1.20 us per request) | 25.8 % (0.86 us) |
+  | receive softirq | 29.1 % | 25.2 % |
+  | receive op | 16.6 % | 17.1 % |
+  | idle | about 5 % | about 12 % |
 
-  TCP-only parts: ACK processing 5.0 % (freeing acknowledged segments 3.8 %), sending ACK-only
-  packets 2.8 % (1.085 segments sent per request), stream skb allocation 3.4 %, retransmit and
-  loss-probe timers 2 to 3 %.
+  TCP-only parts: ACK processing 5.6 % (freeing acknowledged segments 4.1 %), sending ACK-only
+  packets 2.6 % (1.085 segments sent per request), stream skb allocation 3.3 %, retransmit and
+  loss-probe timers 2 to 3 %. A second profile on another instance pair gave the same shares
+  within 2 points.
 - Interpretation: the latency above the ~19 us floor is queueing in a client thread at 88 %
   (UDP) or 94 % (TCP) utilisation; halving the idle share roughly doubles it (interrupt-driven
   30.8 vs 41.2 us). At 100k requests/s the gap is 2 us. The load generator itself used 15 to
@@ -129,7 +131,7 @@ Measured, not assumed:
 ## Limits
 
 One instance pair and kernel, 256 B only, 10 s runs. The profile is one window per protocol
-with the profiler adding load. UDP losses are excluded from the latency distribution. The
-multishot-receive TCP server of the receive-mechanism comparison issued one send per received
-chunk without waiting for completions; it kept the stream in order in every run but depends on
-sends completing inline and is not a valid design. No DPDK comparison on the same pair.
+with the profiler adding load. UDP losses are excluded from the latency distribution. A first
+version of the receive-mechanism comparison and of the profile used a server with several sends
+outstanding per flow; both were repeated on a second instance pair with one send outstanding
+per flow and agreed within 2 us and 2 points. No DPDK comparison on the same pair.
