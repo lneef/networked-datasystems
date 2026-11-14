@@ -102,6 +102,26 @@ knob for it was found.
   and 0.94 to 0.74 in. Interrupt-driven busy cores at 2M fall from 7.51 / 5.69 to 7.22 / 5.05
   (UDP without send completions: 7.01 / 5.26 regardless of the flow count).
 
+## A larger client (c8gn.4xlarge against the same c8gn.2xlarge server)
+
+The 4xlarge has 16 vCPUs but still 8 queues, so the client stays at 8 threads. This pair sat on
+a higher path level (closed-loop single-flow median 25.2 us against 18.0 to 18.3 us), so only
+differences within the pair count. Median / p99 us, busy polling:
+
+| client layout | TCP 2M | UDP 2M | TCP 3M | UDP 3M |
+| --- | --- | --- | --- | --- |
+| 8 threads, IRQs on the threads' cores (as on the 2xlarge) | 41.7 / 73.2 | 33.0 / 53.0 | 69.1 / 118 | 46.8 / 88.6 |
+| 8 threads on the extra cores, IRQs on the other 8 | 38.1 / 61.2 | 32.4 / 49.4 | 57.6 / 94.7 | 41.7 / 78.3 |
+| 16 threads, two per queue | 37.6 / 72.2 | 31.6 / 50.4 | 57.6 / 124 | 41.7 / 85.5 |
+
+- The unchanged layout reproduces the 2xlarge client above the floor (TCP 16.5 vs 16.6 us,
+  UDP 7.8 vs 8.2 us).
+- The extra cores take a third off the TCP-UDP gap (8.7 -> 5.7 us at 2M, 22.3 -> 15.9 us at
+  3M) but do not close it: interrupt-driven, the thread cores stay 90 % (TCP) / 83 % (UDP)
+  busy with interrupts elsewhere, since receive softirq work is replaced by cross-core
+  wake-ups (11.6 instead of 7.4 client cores for TCP), and the server runs at 71 to 75 % (TCP)
+  against 66 to 67 % (UDP). A client with more queues is needed to take it out of the picture.
+
 ## Guidelines
 
 - Expect 5 to 10 % more CPU per small request from TCP at 16 flows per thread, and budget

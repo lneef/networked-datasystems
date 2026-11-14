@@ -7,7 +7,9 @@ Kernel 6.12, ENA 2.17.5g, RX moderation fixed at 0.
 
 ## Evidence
 
-Two levels about 13 us apart were seen, each with tight jitter (ICMP mdev typically 2 to 5 us):
+Two levels about 13 us apart were seen on equal-size pairs, each with tight jitter (ICMP mdev
+typically 2 to 5 us); one mixed-size pair sat 7 us above the fast level (one sample, cause unknown:
+another path or the larger instance):
 
 | instance pair | ICMP RTT min / avg (`ping -i 0.001`) | TCP ping-pong p50, 64 B, NAPI busy poll |
 | --- | --- | --- |
@@ -15,6 +17,8 @@ Two levels about 13 us apart were seen, each with tight jitter (ICMP mdev typica
 | pair 1, after a shift, for at least 15 min until terminated | 41 to 45 / 46 to 49 us | 30.3 to 33.5 us (16 runs) |
 | pair 2, launched into the same AZ and group right after pair 1 was terminated | 42 / 46 us | 30.3 us |
 | pair 3, eu-west-1c | 23 to 25 / 26 to 29 us | 18.6 us (3 runs) |
+| 2026-11-14, eu-west-1c, three further 2xlarge pairs | 26 to 29 / 29 to 33 us | 18.0 to 18.3 us (256 B) |
+| 2026-11-14, eu-west-1c, 2xlarge server with a 4xlarge client | 33 / 36 to 37 us | 25.2 us (256 B) |
 
 - The shift on pair 1 fell into the ~10 s between two consecutive 20 s runs, while the harness
   re-applied the same host settings it had applied before each of the 44 earlier runs. Hosts were
