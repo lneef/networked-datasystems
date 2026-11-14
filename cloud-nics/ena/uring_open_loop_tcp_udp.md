@@ -133,6 +133,9 @@ A layer-by-layer attribution on 8 threads is in
 
 ## Limits
 
+UDP rows were measured with sends that post no completion. No run recorded a UDP send-buffer
+error, so none had a parked send, but that design can transmit a reused buffer; with a completion
+per send the medians are 0.2 to 1.5 us higher (16 flows 300k: 27.3 us, 8 threads 2M: 26.2 us).
 One instance pair and kernel, 256 B only, 10 s runs. The profile is one window per protocol
 with the profiler adding load. UDP losses are excluded from the latency distribution. A first
 version of the receive-mechanism comparison and of the profile used a server with several sends
