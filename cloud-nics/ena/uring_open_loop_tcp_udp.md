@@ -78,7 +78,7 @@ Measured, not assumed:
 
 - Receive mechanism (incremental): giving TCP the same multishot receive into provided buffers
   on both nodes (the server still with one send outstanding per flow) moved the median from
-  40.7 to 36.6 us; UDP 26.2. No change at 100k; 2 us at 600k and on 8 threads.
+  40.7 to 36.6 us; UDP 26.2. No change at 100k; 2 to 4 us at 600k and on 8 threads.
 - Slow start: every flow sat at cwnd 20, application-limited, with 1 to 2 packets unacked;
   congestion-control code was 0.06 % of the client core.
 - GSO: messages are below the MSS, ENA has no TSO, and GSO off left the median unchanged.
