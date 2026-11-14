@@ -36,7 +36,7 @@ and which part can be removed. Follows [uring_open_loop_tcp_udp.md](uring_open_l
   Each sample is assigned to the first network layer found walking its call chain from the
   leaf, so allocation, copy and lock time counts for the layer that called it; ACK-only
   transmissions are counted as one item over their whole path. Share of samples x 8 CPUs /
-  rate = us of CPU per request. Three TCP profiles on one pair agreed within 0.03 us per layer.
+  rate = us of CPU per request. Two TCP profiles of one configuration agreed within 0.025 us per layer.
 - Latency rows are separate runs with NAPI busy polling and no profiler.
 
 ## CPU per request by layer (2M requests/s, us)
