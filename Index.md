@@ -16,6 +16,7 @@ evidence-backed notes are added. Cloud specific stuff will mainly refer to AWS, 
 | Topic | Path | Insights |
 | --- | --- | --- |
 | Cloud-NICs | [cloud-nics](cloud-nics/Index.md) | Insights on offload features and performance insights for NICs in the Public Cloud |
+| DPDK | [dpdk](dpdk/Index.md) | DPDK usage, e.g. how to register and DMA-map externally allocated memory (extmem) |
 | OS boot | [os-boot](os-boot/Index.md) | Boot and handover mechanisms for kernels and unikernels, e.g. what state kexec leaves for a non-Linux successor on arm64 |
 
 ## Repository map
