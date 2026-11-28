@@ -46,6 +46,7 @@ each on a different instance pair.
 - Only 9001 B frames, so a queue limit in bytes or in packets is undecided.
 - What decides the per-ENI split is unknown.
 - RTT does not show where the queue sits.
+- Avoiding the queue and the drops with receiver-paced grants: [receiver_credits.md](receiver_credits.md).
 - Related: [nitro_card_sharing.md](nitro_card_sharing.md); sending-side ENI sharing in
   `multi_eni.md` (branch `ena-multi-eni`).
 - Bears on the late-RTT-signal implication: kernel TCP at the 100 Gbit/s cap of a c7gn.8xlarge
